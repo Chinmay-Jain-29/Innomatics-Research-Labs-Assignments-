@@ -3,3 +3,8 @@ langchain-core
 langchain-groq
 python-dotenv
 pydantic
+fastapi
+uvicorn
+python-multipart
+pypdf
+python-docx

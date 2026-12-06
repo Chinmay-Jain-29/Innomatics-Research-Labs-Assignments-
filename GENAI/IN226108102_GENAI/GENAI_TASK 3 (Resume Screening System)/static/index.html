@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartRecruit — AI Resume Screening System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">SR</div>
+        <div>
+          <h1>SmartRecruit</h1>
+          <p class="brand-subtitle">AI Resume Screening &amp; Gap Analysis</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="model-picker">
+          <span>Model</span>
+          <select id="modelSelect" aria-label="Groq model"></select>
+        </label>
+
+        <div id="groqStatus" class="status-pill status-neutral">Checking Groq...</div>
+        <div id="langsmithStatus" class="status-pill status-neutral">LangSmith</div>
+
+        <button id="debugDemoBtn" class="btn btn-ghost btn-sm" type="button" title="Run intentional LangSmith failure demo">
+          Debug Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="alertBanner" class="alert hidden" role="alert"></div>
+
+    <!-- Input Section -->
+    <section class="input-grid" aria-label="Screening inputs">
+      <!-- Job Description Card -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>1. Job Description</h2>
+            <p class="card-hint">Paste, edit, upload, or load the sample Data Scientist role.</p>
+          </div>
+          <div class="card-actions">
+            <button id="loadSampleJdBtn" class="btn btn-secondary btn-sm" type="button">
+              Sample JD
+            </button>
+            <label class="btn btn-secondary btn-sm file-btn">
+              Upload JD
+              <input id="jdFileInput" type="file" accept=".pdf,.docx,.txt,.md" hidden />
+            </label>
+          </div>
+        </div>
+        <textarea
+          id="jdTextarea"
+          class="text-input"
+          rows="13"
+          placeholder="Paste the target job description here (requirements, tools, years of experience, responsibilities)..."
+        ></textarea>
+        <div class="card-footer">
+          <span id="jdStats" class="meta-text">0 words · 0 chars</span>
+          <span id="jdFileBadge" class="mini-badge hidden"></span>
+        </div>
+      </article>
+
+      <!-- Candidate Resume Card -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>2. Candidate Resume</h2>
+            <p class="card-hint">Upload a real-time PDF, DOCX, or TXT resume or paste text.</p>
+          </div>
+          <div class="tab-group" role="tablist" aria-label="Resume input mode">
+            <button id="tabUpload" class="tab-btn active" type="button" role="tab" aria-selected="true">
+              Upload File
+            </button>
+            <button id="tabPaste" class="tab-btn" type="button" role="tab" aria-selected="false">
+              Paste / Samples
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload Panel -->
+        <div id="uploadPanel" class="resume-panel">
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload resume file">
+            <input id="resumeFileInput" type="file" accept=".pdf,.docx,.txt,.md" hidden />
+            <div class="drop-icon" aria-hidden="true">📄</div>
+            <p class="drop-title">Drop resume here or <span class="link-text">browse file</span></p>
+            <p class="drop-subtitle">Supports PDF, DOCX (Word), and TXT up to 30,000 characters</p>
+          </div>
+
+          <div id="uploadedFileInfo" class="uploaded-file-bar hidden">
+            <div>
+              <strong id="uploadedFileName">resume.pdf</strong>
+              <span id="uploadedFileStats" class="meta-text"></span>
+            </div>
+            <button id="clearFileBtn" class="btn btn-ghost btn-xs" type="button">Remove</button>
+          </div>
+
+          <div id="previewToggleWrap" class="preview-wrap hidden">
+            <button id="togglePreviewBtn" class="btn-link" type="button">Show extracted resume text</button>
+            <pre id="extractedPreviewText" class="extracted-preview hidden"></pre>
+          </div>
+        </div>
+
+        <!-- Paste / Sample Panel -->
+        <div id="pastePanel" class="resume-panel hidden">
+          <div class="sample-pills">
+            <span class="meta-text">Quick samples:</span>
+            <button class="btn btn-secondary btn-xs sample-resume-btn" data-sample="strong" type="button">Strong</button>
+            <button class="btn btn-secondary btn-xs sample-resume-btn" data-sample="average" type="button">Average</button>
+            <button class="btn btn-secondary btn-xs sample-resume-btn" data-sample="weak" type="button">Weak</button>
+          </div>
+          <textarea
+            id="resumeTextarea"
+            class="text-input"
+            rows="10"
+            placeholder="Paste candidate resume text here..."
+          ></textarea>
+        </div>
+
+        <div class="card-footer resume-footer">
+          <label class="inline-field">
+            <span>Label / Tag</span>
+            <input
+              id="candidateLabelInput"
+              type="text"
+              placeholder="e.g. Jane Doe or senior_ml"
+              maxlength="48"
+            />
+          </label>
+          <span id="resumeStats" class="meta-text">0 words · 0 chars</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Action Bar & Stepper -->
+    <section class="action-bar card">
+      <div class="stepper" aria-label="Pipeline progress">
+        <div class="step" data-step="extracting">
+          <span class="step-dot">1</span>
+          <span class="step-name">Extract</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="matching">
+          <span class="step-dot">2</span>
+          <span class="step-name">Match JD</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="scoring">
+          <span class="step-dot">3</span>
+          <span class="step-name">Score</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="explaining">
+          <span class="step-dot">4</span>
+          <span class="step-name">Explain</span>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <span id="liveStatusText" class="meta-text">Ready to screen</span>
+        <button id="screenBtn" class="btn btn-primary" type="button">
+          Screen Resume
+        </button>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="results-section hidden" aria-live="polite">
+      <div class="results-header">
+        <div>
+          <h2>Screening Report</h2>
+          <p id="reportSubtitle" class="card-hint"></p>
+        </div>
+        <div class="card-actions">
+          <button id="copyReportBtn" class="btn btn-secondary btn-sm" type="button">Copy Summary</button>
+          <button id="downloadJsonBtn" class="btn btn-secondary btn-sm" type="button">Download JSON</button>
+        </div>
+      </div>
+
+      <!-- Top Summary Cards -->
+      <div class="summary-grid">
+        <article class="card score-card">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="score-ring-bg" cx="60" cy="60" r="50" />
+              <circle id="scoreRingArc" class="score-ring-fill" cx="60" cy="60" r="50" />
+            </svg>
+            <div class="score-ring-label">
+              <span id="scoreValue">0</span>
+              <small>/ 100</small>
+            </div>
+          </div>
+          <div class="score-details">
+            <span id="verdictBadge" class="verdict-badge">--</span>
+            <h3>Overall Fit Score</h3>
+            <p class="meta-text">Computed from matched requirements and missing core skills penalty.</p>
+          </div>
+        </article>
+
+        <article class="card metrics-card">
+          <div class="metric-item">
+            <span class="metric-label">JD Skill Match</span>
+            <div class="metric-row">
+              <strong id="matchPctValue">0%</strong>
+              <div class="progress-track">
+                <div id="matchPctBar" class="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div class="metric-split">
+            <div class="metric-item">
+              <span class="metric-label">Extracted Experience</span>
+              <strong id="experienceValue">—</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Matched vs Missing</span>
+              <strong id="skillRatioValue">0 / 0</strong>
+            </div>
+          </div>
+          <div class="metric-split">
+            <div class="metric-item">
+              <span class="metric-label">Model Used</span>
+              <span id="modelUsedValue" class="mono-text">—</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Evaluation Time</span>
+              <span id="durationValue" class="mono-text">—</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Explanation Card -->
+      <article class="card explanation-card">
+        <h3>Hiring Manager Explanation</h3>
+        <p id="explanationText" class="explanation-body"></p>
+      </article>
+
+      <!-- Matched vs Missing Skills -->
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="section-title-row">
+            <h3>Matched Requirements</h3>
+            <span id="matchedCount" class="count-pill count-green">0</span>
+          </div>
+          <div id="matchedSkillsList" class="chip-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="section-title-row">
+            <h3>Missing Skills &amp; Gaps</h3>
+            <span id="missingCount" class="count-pill count-red">0</span>
+          </div>
+          <div id="missingSkillsList" class="chip-list"></div>
+        </article>
+      </div>
+
+      <!-- Extracted Profile -->
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="section-title-row">
+            <h3>Extracted Skills</h3>
+            <span id="extractedSkillsCount" class="count-pill count-indigo">0</span>
+          </div>
+          <div id="extractedSkillsList" class="chip-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="section-title-row">
+            <h3>Extracted Tools &amp; Technologies</h3>
+            <span id="extractedToolsCount" class="count-pill count-slate">0</span>
+          </div>
+          <div id="extractedToolsList" class="chip-list"></div>
+        </article>
+      </div>
+
+      <!-- Raw JSON -->
+      <details class="card raw-json-card">
+        <summary>Inspect Raw JSON Output</summary>
+        <pre id="rawJsonOutput" class="raw-json"></pre>
+      </details>
+    </section>
+
+    <!-- Candidate Comparison Table -->
+    <section id="historySection" class="card history-section hidden">
+      <div class="card-header">
+        <div>
+          <h2>Candidate Comparison</h2>
+          <p class="card-hint">Ranked screening history from this browser session. Click any row to view its report.</p>
+        </div>
+        <button id="clearHistoryBtn" class="btn btn-ghost btn-sm" type="button">Clear History</button>
+      </div>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Candidate / File</th>
+              <th>Experience</th>
+              <th>Match %</th>
+              <th>Fit Score</th>
+              <th>Verdict</th>
+              <th>Model</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
