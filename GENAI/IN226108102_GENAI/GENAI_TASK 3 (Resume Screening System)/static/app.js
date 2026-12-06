@@ -8,6 +8,12 @@ const state = {
 };
 
 const els = {
+  introOverlay: document.getElementById("introOverlay"),
+  skipIntroBtn: document.getElementById("skipIntroBtn"),
+  heroStartBtn: document.getElementById("heroStartBtn"),
+  heroDemoBtn: document.getElementById("heroDemoBtn"),
+  screenerWorkspace: document.getElementById("screenerWorkspace"),
+
   modelSelect: document.getElementById("modelSelect"),
   groqStatus: document.getElementById("groqStatus"),
   langsmithStatus: document.getElementById("langsmithStatus"),
@@ -551,4 +557,79 @@ els.debugDemoBtn.addEventListener("click", async () => {
 });
 
 init();
+
+function dismissIntro() {
+  if (!els.introOverlay || els.introOverlay.classList.contains("intro-exit")) return;
+  els.introOverlay.classList.add("intro-exit");
+  document.body.classList.remove("intro-active");
+  revealAboveFold();
+}
+
+function revealAboveFold() {
+  document.querySelectorAll(".hero-section .reveal").forEach((node) => {
+    node.classList.add("is-visible");
+  });
+}
+
+function setupIntroAndAnimations() {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) {
+    dismissIntro();
+  } else {
+    const timer = setTimeout(dismissIntro, 1450);
+    els.skipIntroBtn?.addEventListener("click", () => {
+      clearTimeout(timer);
+      dismissIntro();
+    });
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape") {
+          clearTimeout(timer);
+          dismissIntro();
+        }
+      },
+      { once: true }
+    );
+  }
+
+  const reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    reveals.forEach((el) => observer.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  els.heroStartBtn?.addEventListener("click", () => {
+    els.screenerWorkspace?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  els.heroDemoBtn?.addEventListener("click", () => {
+    if (state.samples?.job_description) {
+      els.jdTextarea.value = state.samples.job_description;
+    }
+    const strong = state.samples?.resumes?.strong;
+    if (strong) {
+      setActiveTab("paste");
+      els.resumeTextarea.value = strong.text;
+      els.candidateLabelInput.value = "strong_sample";
+      updateStats();
+    }
+    els.screenerWorkspace?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => runScreening(), 350);
+  });
+}
+
+setupIntroAndAnimations();
 

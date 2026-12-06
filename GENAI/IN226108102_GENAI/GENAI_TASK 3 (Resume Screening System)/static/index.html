@@ -12,16 +12,46 @@
   />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
-<body>
+<body class="intro-active">
+  <!-- Opening Splash Animation Overlay -->
+  <div id="introOverlay" class="intro-overlay" aria-hidden="true">
+    <div class="intro-bg-glow"></div>
+    <div class="intro-content">
+      <div class="intro-scanner-card">
+        <div class="intro-logo-badge">SR</div>
+        <div class="intro-doc-lines">
+          <span></span>
+          <span></span>
+          <span class="short"></span>
+        </div>
+        <div class="intro-scan-beam"></div>
+      </div>
+      <div class="intro-brand-text">
+        <span class="intro-title">SmartRecruit</span>
+        <span class="intro-tagline">Extracting · Matching · Scoring · Explaining</span>
+      </div>
+      <div class="intro-progress-bar">
+        <div class="intro-progress-fill"></div>
+      </div>
+    </div>
+    <button id="skipIntroBtn" class="intro-skip" type="button">Skip intro</button>
+  </div>
+
+  <!-- Top Navigation -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
+      <a href="#top" class="brand brand-link">
         <div class="brand-logo" aria-hidden="true">SR</div>
         <div>
           <h1>SmartRecruit</h1>
           <p class="brand-subtitle">AI Resume Screening &amp; Gap Analysis</p>
         </div>
-      </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Page sections">
+        <a href="#howItWorks" class="nav-link">How It Works</a>
+        <a href="#screenerWorkspace" class="nav-link">Screener</a>
+      </nav>
 
       <div class="topbar-controls">
         <label class="model-picker">
@@ -39,7 +69,150 @@
     </div>
   </header>
 
-  <main class="container main-content">
+  <!-- Landing Hero Section -->
+  <section id="top" class="hero-section">
+    <div class="hero-mesh" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy reveal">
+        <div class="hero-pill">
+          <span class="pulse-dot"></span>
+          LangChain LCEL · Groq Cloud · LangSmith Tracing
+        </div>
+        <h2 class="hero-title">
+          Screen Resumes in Seconds with <span class="gradient-text">Explainable AI</span>
+        </h2>
+        <p class="hero-description">
+          Upload real-time PDF, Word (DOCX), or text resumes against any job description.
+          SmartRecruit extracts verified skills, identifies gaps, computes a calibrated fit
+          score, and writes a transparent hiring rationale.
+        </p>
+
+        <div class="hero-cta-row">
+          <button id="heroStartBtn" class="btn btn-primary btn-lg" type="button">
+            Start Screening Now
+            <span aria-hidden="true">→</span>
+          </button>
+          <button id="heroDemoBtn" class="btn btn-secondary btn-lg" type="button">
+            Load &amp; Screen Sample
+          </button>
+        </div>
+
+        <div class="hero-trust-row">
+          <div class="trust-stat">
+            <strong>4-Stage</strong>
+            <span>LCEL Pipeline</span>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-stat">
+            <strong>PDF · DOCX · TXT</strong>
+            <span>Real-Time Parsing</span>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-stat">
+            <strong>100% Traced</strong>
+            <span>LangSmith Ready</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Hero Preview Card -->
+      <div class="hero-visual reveal" style="--delay: 120ms;">
+        <div class="preview-stage">
+          <div class="floating-chip chip-float-1">✓ Python &amp; SQL Matched</div>
+          <div class="floating-chip chip-float-2">✓ PyTorch · AWS · Docker</div>
+          <div class="floating-chip chip-float-3">⚡ Evaluated in ~1.5s</div>
+
+          <div class="mock-report-card">
+            <div class="mock-card-top">
+              <div>
+                <span class="mock-kicker">LIVE EVALUATION PREVIEW</span>
+                <h4>Senior Data Scientist</h4>
+              </div>
+              <span class="mock-verdict">Strong Fit</span>
+            </div>
+
+            <div class="mock-score-row">
+              <div class="mock-gauge">
+                <svg viewBox="0 0 96 96" aria-hidden="true">
+                  <circle class="mock-gauge-bg" cx="48" cy="48" r="38" />
+                  <circle class="mock-gauge-fill" cx="48" cy="48" r="38" />
+                </svg>
+                <div class="mock-gauge-num">
+                  <strong>88</strong>
+                  <span>/100</span>
+                </div>
+              </div>
+              <div class="mock-bars">
+                <div class="mock-bar-item">
+                  <div class="mock-bar-label">
+                    <span>JD Skill Match</span>
+                    <strong>92%</strong>
+                  </div>
+                  <div class="mock-track"><div class="mock-fill w-92"></div></div>
+                </div>
+                <div class="mock-bar-item">
+                  <div class="mock-bar-label">
+                    <span>Experience Fit</span>
+                    <strong>4+ yrs</strong>
+                  </div>
+                  <div class="mock-track"><div class="mock-fill w-85"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mock-scan-line" aria-hidden="true"></div>
+
+            <div class="mock-footer-tags">
+              <span class="m-tag m-tag-green">16 Matched</span>
+              <span class="m-tag m-tag-amber">4 Missing</span>
+              <span class="m-tag m-tag-indigo">JSON + Explanation</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-Stage Pipeline Showcase -->
+  <section id="howItWorks" class="container pipeline-showcase">
+    <div class="showcase-header reveal">
+      <span class="section-eyebrow">ARCHITECTURE</span>
+      <h2>Four Specialized AI Chains Working in Sequence</h2>
+    </div>
+    <div class="pipeline-cards">
+      <article class="pipe-card reveal" style="--delay: 40ms;">
+        <div class="pipe-num">01</div>
+        <h3>Precision Extraction</h3>
+        <p>Few-shot prompting pulls verified skills, tools, and years of experience without hallucination.</p>
+      </article>
+      <article class="pipe-card reveal" style="--delay: 110ms;">
+        <div class="pipe-num">02</div>
+        <h3>Semantic JD Matching</h3>
+        <p>Compares the extracted profile against job requirements to surface matched and missing skills.</p>
+      </article>
+      <article class="pipe-card reveal" style="--delay: 180ms;">
+        <div class="pipe-num">03</div>
+        <h3>Calibrated Fit Scoring</h3>
+        <p>Computes an integer 0–100 score while penalizing gaps in mandatory core requirements.</p>
+      </article>
+      <article class="pipe-card reveal" style="--delay: 250ms;">
+        <div class="pipe-num">04</div>
+        <h3>Hiring Rationale</h3>
+        <p>Generates a concise manager-ready summary detailing strengths, gaps, and score justification.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Interactive Screener Workspace -->
+  <main id="screenerWorkspace" class="container main-content">
+    <div class="workspace-banner reveal">
+      <div>
+        <span class="section-eyebrow">INTERACTIVE WORKSPACE</span>
+        <h2>Run Real-Time Resume Screening</h2>
+      </div>
+      <span class="meta-text">Upload a candidate resume or test with built-in samples below</span>
+    </div>
+
     <div id="alertBanner" class="alert hidden" role="alert"></div>
 
     <!-- Input Section -->
@@ -321,7 +494,13 @@
     </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>SmartRecruit · Built with LangChain (LCEL), Groq &amp; LangSmith</span>
+      <a href="#top" class="btn-link">Back to top ↑</a>
+    </div>
+  </footer>
+
   <script src="/static/app.js"></script>
 </body>
 </html>
-
